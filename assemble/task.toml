@@ -1,7 +1,7 @@
 schema_version = "1.4"
 
 [task]
-name = "swe-batch/author"
+name = "swe-batch/assemble"
 version = "0.1.0"
 
 [environment]
@@ -19,9 +19,11 @@ timeout_sec = 30
 
 [metadata.harbor.build.inputs]
 candidate = { "$ref" = "harbor://schemas/directory" }
+instruction = { "$ref" = "harbor://schemas/file" }
 
 [metadata.harbor.build.mounts]
 "solution/in/candidate" = "candidate"
+"solution/in/instruction" = "instruction"
 
 [metadata.harbor.outputs.task]
 path = "task"

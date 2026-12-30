@@ -39,7 +39,9 @@ def validate(review, task):
         for name in item.keys() - {"line"}:
             if not isinstance(item[name], str) or not item[name].strip():
                 raise ValueError(f"{key} needs a nonempty {name}")
-        path, line = item["path"], item["line"]
+        # Some agents cite files from their working directory or by absolute path.
+        path = item["path"].removeprefix("/work/candidate/").removeprefix("candidate/")
+        line = item["line"]
         source = (task / path).resolve()
         if (
             not source.is_relative_to(task.resolve())
@@ -51,6 +53,7 @@ def validate(review, task):
             or not 1 <= line <= len(source.read_bytes().splitlines())
         ):
             raise ValueError(f"{key} has an invalid source citation")
+        item["path"] = path
     return review
 
 
@@ -71,13 +74,22 @@ def patch_leak(task):
             }
 
 
-def decide(task, trial):
+def model_name(agent):
+    if agent["name"] == "oracle":
+        return "replay"
+    model = agent["model_info"]
+    return "/".join(part for part in (model.get("provider"), model["name"]) if part)
+
+
+def decide(task, trial, writer=None):
     metadata = json.loads((task / "solution/record.json").read_text())
     identity = {k: metadata[k] for k in ("id", "base", "fix")}
     evidence = trial / "verifier"
     result = json.loads((trial / "result.json").read_text())
     reviewer = result["agent_info"]["name"]
-    if result["task_name"] != "swe-batch/review" or reviewer not in ("codex", "oracle"):
+    if result["task_name"] != "swe-batch/review" or (
+        reviewer != "oracle" and not result["agent_info"].get("model_info")
+    ):
         raise ValueError("unexpected review trial")
     if json.loads((evidence / "identity.json").read_text()) != identity:
         raise ValueError("review belongs to a different task")
@@ -89,6 +101,11 @@ def decide(task, trial):
         **identity,
         "findings": [],
     }
+    if writer is not None:
+        report["models"] = {
+            "writer": model_name(writer),
+            "reviewer": model_name(result["agent_info"]),
+        }
     try:
         if result["verifier_result"]["rewards"]["reward"] != 1:
             raise ValueError("review file missing or oversized")
@@ -126,7 +143,7 @@ def finding(name, item, source):
         "suggestion": item["suggestion"],
         "annotations": [
             {
-                "path": "/candidate/" + item["path"],
+                "path": "/work/candidate/" + item["path"],
                 "selector": {"type": "text", "start_line": item["line"]},
             }
         ],
@@ -135,6 +152,7 @@ def finding(name, item, source):
 
 if __name__ == "__main__":
     src, out = map(Path, sys.argv[1:])
-    report = decide(src / "task", src / "review")
+    writer = json.loads((src / "writer").read_text())
+    report = decide(src / "task", src / "review", writer)
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     (out / "allow.json").write_text(json.dumps(report["verdict"] == "pass"))

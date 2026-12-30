@@ -29,6 +29,10 @@ limit = { type = "integer" }
 glob = "candidates/*"
 schema = { "$ref" = "harbor://schemas/directory" }
 
+[metadata.harbor.outputs.briefs]
+glob = "briefs/*"
+schema = { "$ref" = "harbor://schemas/directory" }
+
 [metadata.harbor.outputs.scan]
 path = "scan.json"
 schema = { type = "object" }

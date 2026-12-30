@@ -25,17 +25,18 @@ timeout_sec = 200
 """
 
 
-def make(candidate, task):
+def make(candidate, task, instruction):
     row = json.loads((candidate / "record.json").read_text())
     env, solution, tests = (task / n for n in ("environment", "solution", "tests"))
     for folder in (env, solution, tests):
         folder.mkdir(parents=True)
     (task / "task.toml").write_text(CONFIG.format(**row))
-    (task / "instruction.md").write_text(
-        "Fix the following problem in the Python project in /work. "
-        "Preserve existing behaviour outside the reported issue. "
-        "Change the implementation, leaving tests untouched.\n\n" + row["issue"] + "\n"
-    )
+    if instruction.stat().st_size > 32_768:
+        raise ValueError("The writer's instruction exceeds 32 KiB")
+    text = instruction.read_text(encoding="utf-8")
+    if not text.strip() or "\0" in text:
+        raise ValueError("The writer did not produce a usable instruction")
+    (task / "instruction.md").write_text(text, encoding="utf-8")
     shutil.copytree(candidate / "base", env / "repo")
     (env / "Dockerfile").write_text(
         "FROM python:3.13-bookworm\nWORKDIR /work\nCOPY repo/ /work/\nRUN git --version\n"
@@ -54,4 +55,5 @@ def make(candidate, task):
 
 
 if __name__ == "__main__":
-    make(Path(sys.argv[1]) / "candidate", Path(sys.argv[2]) / "task")
+    src, out = map(Path, sys.argv[1:])
+    make(src / "candidate", out / "task", src / "instruction")

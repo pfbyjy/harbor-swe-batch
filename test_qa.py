@@ -8,11 +8,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from author.solution.run import make
+from assemble.solution.run import make
 from check.solution.run import check
 from mine.solution.run import scan
 from qa.solution.run import decide
 from review.solution.replay import replay
+from write.solution.replay import prompt
 
 ROOT = Path(__file__).resolve().parent
 
@@ -23,15 +24,16 @@ class QualityTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.work = Path(temp.name)
-        subprocess.run(
-            [sys.executable, ROOT / "demo.py", cls.work / "repositories"], check=True
-        )
+        shutil.copytree(ROOT / "examples", cls.work / "repositories")
         (cls.work / "limit").write_text("25")
         scan(cls.work, cls.work / "mined")
         cls.tasks = {}
         for src in (cls.work / "mined/candidates").iterdir():
             task = cls.work / src.name / "task"
-            make(src, task)
+            brief = cls.work / "mined/briefs" / src.name
+            instruction = brief / "instruction.md"
+            instruction.write_text(prompt((brief / "issue.md").read_text()))
+            make(src, task, instruction)
             review = task.parent / "review"
             (review / "verifier").mkdir(parents=True)
             replay(task, review / "verifier/review.json")

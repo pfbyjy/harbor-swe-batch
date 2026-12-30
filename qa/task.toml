@@ -18,10 +18,12 @@ timeout_sec = 600
 timeout_sec = 30
 
 [metadata.harbor.build.inputs]
+writer = { type = "object" }
 task = { "$ref" = "harbor://schemas/task/v1" }
 review = { "$ref" = "harbor://schemas/trial/v1" }
 
 [metadata.harbor.build.mounts]
+"solution/in/writer" = "writer"
 "solution/in/task" = "task"
 "solution/in/review" = "review"
 
