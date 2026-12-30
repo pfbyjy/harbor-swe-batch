@@ -3,6 +3,7 @@
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -38,6 +39,8 @@ def scan(src, out):
         raise ValueError("expected at least one Git bundle")
     candidates = out / "candidates"
     candidates.mkdir(parents=True)
+    briefs = out / "briefs"
+    briefs.mkdir()
     stats = {"repositories": {}, "skipped": [], "candidates": []}
     seen = set()
     for bundle in bundles:
@@ -135,6 +138,10 @@ def scan(src, out):
                         }
                         (root / "record.json").write_text(json.dumps(record, indent=2))
                         root.rename(candidates / key)
+                    # Give the writer only the report and the code before the fix.
+                    brief = briefs / key
+                    shutil.copytree(candidates / key / "base", brief / "repo")
+                    (brief / "issue.md").write_text(issue + "\n", encoding="utf-8")
                     seen.add(fix)
                     stats["candidates"].append(key)
                     count += 1

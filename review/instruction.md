@@ -20,7 +20,8 @@ For each key provide an object like this one.
 
     {"tier":"pass","path":"instruction.md","line":3,"message":"The prompt specifies what happens at the time boundary."}
 
-Use a real path relative to /work/candidate and a one-based line number. Give the
+Use paths like `instruction.md` or `tests/verify.py`. Leave out the
+`/work/candidate/` prefix. Count lines from 1 and check each number. Give the
 specific evidence for each judgment in one short sentence. Use "must_fix" for
 a material defect, "should_fix" for a minor issue and "pass" otherwise. Any
 exposure of answers or hidden tests blocks release. For a defect, also include

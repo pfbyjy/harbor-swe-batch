@@ -7,8 +7,7 @@ __pycache__/
 inputs/
 my-inputs/
 runs/
-local-results/
 *.bundle
+!examples/*.bundle
 replay.yaml
 uv.lock
-docker-results/

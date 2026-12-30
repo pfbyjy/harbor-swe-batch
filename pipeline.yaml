@@ -2,7 +2,7 @@ schema_version: 1
 inputs:
   repositories:
     $ref: harbor://schemas/directory
-    default: ./inputs
+    default: ./examples
   max_per_repo:
     type: integer
     minimum: 1
@@ -16,37 +16,53 @@ nodes:
       limit: ${{ inputs.max_per_repo }}
     config: {agent: {name: oracle}}
 
-  author:
+  write:
+    foreach: ${{ nodes.mine.outputs.briefs }}
+    key: ${{ each.value.name }}
+    uses: ./write
+    inputs:
+      brief: ${{ each.value }}
+    config:
+      agent:
+        name: claude-code
+        model_name: anthropic/claude-haiku-4-5-20251001
+
+  assemble:
     foreach: ${{ nodes.mine.outputs.candidates }}
     key: ${{ each.value.name }}
-    uses: ./author
+    uses: ./assemble
     inputs:
       candidate: ${{ each.value }}
+      instruction: ${{ nodes.write.outputs.instruction[each.key] }}
     config: {agent: {name: oracle}}
 
   review:
-    foreach: ${{ nodes.author.outputs.task }}
+    foreach: ${{ nodes.assemble.outputs.task }}
     uses: ./review
     inputs:
       task: ${{ each.value }}
-    config: {agent: {name: codex, model_name: openai/gpt-5.4-mini}}
+    config:
+      agent:
+        name: claude-code
+        model_name: anthropic/claude-sonnet-4-6
 
   qa:
     foreach: ${{ nodes.review.trial }}
     uses: ./qa
     inputs:
+      writer: ${{ nodes.write.trial[each.key].result.agent_info }}
       review: ${{ each.value }}
-      task: ${{ nodes.author.outputs.task[each.key] }}
+      task: ${{ nodes.assemble.outputs.task[each.key] }}
     config: {agent: {name: oracle}}
 
   baseline:
-    foreach: ${{ nodes.author.outputs.task }}
+    foreach: ${{ nodes.assemble.outputs.task }}
     when: ${{ nodes.qa.outputs.allow[each.key] }}
     uses: ${{ each.value }}
     config: {agent: {name: nop}}
 
   reference:
-    foreach: ${{ nodes.author.outputs.task }}
+    foreach: ${{ nodes.assemble.outputs.task }}
     when: ${{ nodes.qa.outputs.allow[each.key] }}
     uses: ${{ each.value }}
     config: {agent: {name: oracle}}
@@ -58,7 +74,7 @@ nodes:
         fixed: ${{ nodes.reference.trial }}
     uses: ./check
     inputs:
-      task: ${{ nodes.author.outputs.task[each.key] }}
+      task: ${{ nodes.assemble.outputs.task[each.key] }}
       base: ${{ each.value.base }}
       fixed: ${{ each.value.fixed }}
     config: {agent: {name: oracle}}
@@ -66,7 +82,7 @@ nodes:
   release:
     uses: ./release
     inputs:
-      tasks: ${{ nodes.author.outputs.task }}
+      tasks: ${{ nodes.assemble.outputs.task }}
       qa: ${{ nodes.qa.outputs.report }}
       reports: ${{ nodes.check.outputs.decision }}
       scan: ${{ nodes.mine.outputs.scan }}

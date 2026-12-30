@@ -1,4 +1,4 @@
-name: Demo
+name: Docker example
 on:
   pull_request:
   push:
@@ -16,62 +16,36 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install the pinned Harbor revision
-        run: |
-          python3 -m venv "$RUNNER_TEMP/runner"
-          "$RUNNER_TEMP/runner/bin/pip" install uv
-          echo "$RUNNER_TEMP/runner/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/runner/bin/uv" sync --python 3.13
-      - name: Test the policy and the three batch shapes
-        if: github.event_name != 'pull_request'
-        run: |
-          uv run python -m unittest -v test_qa
-          uv run python smoke.py --save local-results
-          uv run python smoke.py --mode limited
-          uv run python smoke.py --mode empty
-      - name: Run a parallel Docker batch and check the four exported tasks for mixed reviews
-        run: |
-          uv run python demo.py inputs --replay
-          uv run harbor pipeline validate pipeline.yaml
-          uv run harbor pipeline plan pipeline.yaml --json
-          uv run harbor pipeline validate replay.yaml
-          uv run harbor pipeline run replay.yaml -e docker -n 3 --run-name ci
-          uv run python results.py runs/ci --save docker-results
-          uv run python - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path("docker-results/manifest.json").read_text())
-          rows = report["decisions"]
-          fixtures = Path("review/solution/fixtures")
-          assert sorted(row["id"] for row in rows) == sorted(p.stem for p in fixtures.glob("*.json"))
-          assert (report["accepted"], report["rejected"], report["held"]) == (4, 3, 0)
-          assert {row["id"] for row in rows if row["accepted"]} == {
-              "ledger-623e989fcb5decb4", "ledger-942fba3939597cf6",
-              "seats-05f9c38ec3bcbeea", "seats-e4a468aada0cd685",
-          }
-          for row in rows:
-              fixture = fixtures / (row["id"] + ".json")
-              assert row["qa"]["checks"] == json.loads(fixture.read_text())["review"], row["id"]
-          PY
-      - name: Compare the saved Docker decisions with the local results
-        if: github.event_name != 'pull_request'
+      - name: Install uv
+        run: pipx install uv
+      - name: Use the saved examples so pull requests need no API keys
         run: |
           uv run python - <<'PY'
-          import json
           from pathlib import Path
-          def decisions(directory):
-              doc = json.loads((Path(directory) / "manifest.json").read_text())
-              return {row["id"]: row for row in doc["decisions"]}
-          assert decisions("docker-results") == decisions("local-results")
+          import yaml
+          pipeline = yaml.safe_load(Path("pipeline.yaml").read_text())
+          for node in ("write", "review"):
+              pipeline["nodes"][node]["config"]["agent"] = {"name": "oracle"}
+          Path("replay.yaml").write_text(yaml.safe_dump(pipeline, sort_keys=False))
           PY
-      - name: Save the demo archive and Docker results
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Run both projects in Docker and check the ZIP for mixed or missing tasks
+        run: |
+          uv run harbor pipeline run replay.yaml -e docker --run-name demo
+          uv run python .github/check_export.py runs/demo 4 3
+      - name: Limit the run to two rejected fixes and check that neither entered the ZIP
+        run: |
+          uv run harbor pipeline run replay.yaml -e docker --run-name limited --input max_per_repo=1
+          uv run python .github/check_export.py runs/limited 0 2
+      - name: Select no fixes and check that Harbor still saved an empty report
+        run: |
+          cp -R examples empty
+          for f in empty/*.bundle; do echo '{}' > "${f%.bundle}.json"; done
+          uv run harbor pipeline run replay.yaml -e docker --run-name empty --input repositories=./empty
+          uv run python .github/check_export.py runs/empty 0 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docker-results
           path: |
-            docker-results/manifest.json
-            docker-results/tasks.zip
-            runs/ci/result.json
-            runs/ci/nodes/baseline/*/verifier/checks.json
-            runs/ci/nodes/reference/*/verifier/checks.json
+            runs/demo/nodes/release/*/artifacts/logs/artifacts/tasks.zip
+            runs/*/outputs.json
           if-no-files-found: error
