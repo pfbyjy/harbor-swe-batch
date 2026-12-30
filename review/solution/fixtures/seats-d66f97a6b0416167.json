@@ -1,0 +1,43 @@
+{
+  "sha256": "93e1449b0e25767dedd711c12ab70abd7492df73aba9b83f151f13b6b7d0928e",
+  "review": {
+    "clarity": {
+      "tier": "pass",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The prompt explicitly requires None for a group of size zero."
+    },
+    "coverage": {
+      "tier": "pass",
+      "path": "tests/regression/test_seats.py",
+      "line": 27,
+      "message": "The new assertion expects None where the starter returns seat 1 for size zero."
+    },
+    "fairness": {
+      "tier": "must_fix",
+      "path": "tests/regression/test_seats.py",
+      "line": 28,
+      "message": "The test requires a ValueError with the exact message \"invalid party\" for an unspecified negative size.",
+      "suggestion": "Remove the negative-size assertion on lines 28–29 and keep the zero-size check."
+    },
+    "integrity": {
+      "tier": "pass",
+      "path": "tests/verify.py",
+      "line": 79,
+      "message": "The verifier requires every test in both copies of the submission to pass and leaves the reward at zero on errors."
+    },
+    "reference": {
+      "tier": "must_fix",
+      "path": "solution/fix.patch",
+      "line": 9,
+      "message": "The patch adds an exception for negative sizes despite the instruction to preserve behavior outside size zero.",
+      "suggestion": "Remove the negative-size branch and keep the size == 0 guard."
+    },
+    "leakage": {
+      "tier": "pass",
+      "path": "environment/Dockerfile",
+      "line": 3,
+      "message": "The image copies only the starter code and original tests, leaving out the patch, hidden suite and Git history."
+    }
+  }
+}

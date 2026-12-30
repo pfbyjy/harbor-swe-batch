@@ -1,0 +1,32 @@
+schema_version = "1.4"
+
+[task]
+name = "swe-batch/check"
+version = "0.1.0"
+
+[environment]
+docker_image = "python:3.13-bookworm"
+workdir = "/tmp"
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 600
+
+[verifier]
+timeout_sec = 30
+
+[metadata.harbor.build.inputs]
+task = { "$ref" = "harbor://schemas/task/v1" }
+base = { "$ref" = "harbor://schemas/trial/v1" }
+fixed = { "$ref" = "harbor://schemas/trial/v1" }
+
+[metadata.harbor.build.mounts]
+"solution/in/task" = "task"
+"solution/in/base" = "base"
+"solution/in/fixed" = "fixed"
+
+[metadata.harbor.outputs.decision]
+path = "decision.json"
+schema = { type = "object" }

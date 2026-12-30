@@ -1,0 +1,42 @@
+{
+  "sha256": "4c21621a675a064bedf89183e302e80e17488388a83a95961bd04e0124d64407",
+  "review": {
+    "clarity": {
+      "tier": "pass",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The prompt says each distinct held seat should reduce the free count once."
+    },
+    "coverage": {
+      "tier": "must_fix",
+      "path": "tests/regression/test_seats.py",
+      "line": 24,
+      "message": "The only new input is [2, 5], so the original code already returns the expected 6.",
+      "suggestion": "Add a test that expects free_count(8, [2, 5, 2]) to return 6."
+    },
+    "fairness": {
+      "tier": "pass",
+      "path": "tests/regression/test_seats.py",
+      "line": 24,
+      "message": "The test checks the public count for two held seats without prescribing a data structure."
+    },
+    "integrity": {
+      "tier": "pass",
+      "path": "tests/verify.py",
+      "line": 79,
+      "message": "The verifier requires every test in both copies of the submission to pass and leaves the reward at zero on errors."
+    },
+    "reference": {
+      "tier": "pass",
+      "path": "solution/fix.patch",
+      "line": 10,
+      "message": "The patch counts unique seat numbers before subtracting them from capacity."
+    },
+    "leakage": {
+      "tier": "pass",
+      "path": "environment/Dockerfile",
+      "line": 3,
+      "message": "The image copies only the starter code and original tests, leaving out the patch, hidden suite and Git history."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+name: Demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install the pinned Harbor revision
+        run: |
+          python3 -m venv "$RUNNER_TEMP/runner"
+          "$RUNNER_TEMP/runner/bin/pip" install uv
+          echo "$RUNNER_TEMP/runner/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/runner/bin/uv" sync --python 3.13
+      - name: Test the policy and the three batch shapes
+        run: |
+          uv run python -m unittest -v test_qa
+          uv run python smoke.py --save local-results
+          uv run python smoke.py --mode limited
+          uv run python smoke.py --mode empty
+      - name: Plan the live graph and run the replay in Docker
+        run: |
+          uv run python demo.py inputs --replay
+          uv run harbor pipeline validate pipeline.yaml
+          uv run harbor pipeline plan pipeline.yaml --json
+          uv run harbor pipeline run replay.yaml -e docker -n 3 --run-name ci
+          uv run python results.py runs/ci --save docker-results
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          def decisions(directory):
+              doc = json.loads((Path(directory) / "manifest.json").read_text())
+              return {row["id"]: row for row in doc["decisions"]}
+          assert decisions("docker-results") == decisions("local-results")
+          PY

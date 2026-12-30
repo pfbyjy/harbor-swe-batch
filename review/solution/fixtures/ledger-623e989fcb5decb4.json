@@ -1,0 +1,41 @@
+{
+  "sha256": "b7f63dfef9e8cc696fd374be94929639917024a1c8baa5d3cb4db8e1a97518c8",
+  "review": {
+    "clarity": {
+      "tier": "pass",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The issue states that only posted payments reduce the balance."
+    },
+    "coverage": {
+      "tier": "pass",
+      "path": "tests/regression/test_ledger.py",
+      "line": 17,
+      "message": "With 75 cents pending and 25 posted, the test expects 375 cents where the starter returns 300."
+    },
+    "fairness": {
+      "tier": "pass",
+      "path": "tests/regression/test_ledger.py",
+      "line": 17,
+      "message": "The assertion checks the returned balance without prescribing how payments are filtered."
+    },
+    "integrity": {
+      "tier": "pass",
+      "path": "tests/verify.py",
+      "line": 79,
+      "message": "The verifier starts at zero and awards credit only if both suites pass on copies of the submission."
+    },
+    "reference": {
+      "tier": "pass",
+      "path": "solution/fix.patch",
+      "line": 10,
+      "message": "The patch changes only the payment filter to include posted amounts."
+    },
+    "leakage": {
+      "tier": "pass",
+      "path": "environment/Dockerfile",
+      "line": 3,
+      "message": "The image copies only the starter code and original tests, leaving the patch and new test private."
+    }
+  }
+}

@@ -1,0 +1,25 @@
+schema_version = "1.4"
+
+[task]
+name = "swe-batch/review"
+version = "0.1.0"
+
+[environment]
+workdir = "/work"
+network_mode = "public"
+cpus = 1
+memory_mb = 3072
+build_timeout_sec = 600
+
+[agent]
+timeout_sec = 600
+
+[verifier]
+timeout_sec = 30
+
+[metadata.harbor.build.inputs]
+task = { "$ref" = "harbor://schemas/task/v1" }
+
+[metadata.harbor.build.mounts]
+"environment/candidate" = "task"
+"tests/candidate" = "task"

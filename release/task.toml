@@ -1,0 +1,46 @@
+schema_version = "1.4"
+
+[task]
+name = "swe-batch/release"
+version = "0.1.0"
+
+[environment]
+docker_image = "python:3.13-bookworm"
+workdir = "/tmp"
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 600
+
+[verifier]
+timeout_sec = 30
+
+[metadata.harbor.build.inputs]
+tasks = { type = "object", additionalProperties = { "$ref" = "harbor://schemas/task/v1" } }
+qa = { type = "object", additionalProperties = { "$ref" = "harbor://schemas/qa-report/v1" } }
+reports = { type = "object", additionalProperties = { type = "object" } }
+scan = { type = "object" }
+
+[metadata.harbor.build.mounts]
+"solution/in/tasks" = "tasks"
+"solution/in/qa" = "qa"
+"solution/in/reports" = "reports"
+"solution/in/scan" = "scan"
+
+[metadata.harbor.outputs.tasks]
+glob = "dataset/*"
+schema = { "$ref" = "harbor://schemas/task/v1" }
+
+[metadata.harbor.outputs.manifest]
+path = "manifest.json"
+schema = { type = "object" }
+
+[metadata.harbor.outputs.archive]
+path = "tasks.zip"
+schema = { "$ref" = "harbor://schemas/file" }
+
+[metadata.harbor.outputs.datasets]
+glob = "dataset"
+schema = { "$ref" = "harbor://schemas/dataset/v1" }

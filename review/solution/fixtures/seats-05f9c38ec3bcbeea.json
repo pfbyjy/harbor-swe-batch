@@ -1,0 +1,41 @@
+{
+  "sha256": "be30d6211a9ae8d7d187ba12e315425ba0aa0be67bdc74d2511efa64cb5e2cd4",
+  "review": {
+    "clarity": {
+      "tier": "pass",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The prompt asks for the first free block, including a block that fills the row."
+    },
+    "coverage": {
+      "tier": "pass",
+      "path": "tests/regression/test_seats.py",
+      "line": 20,
+      "message": "The new cases require seats 5–6 in a six-seat row and all four seats in an empty row."
+    },
+    "fairness": {
+      "tier": "pass",
+      "path": "tests/regression/test_seats.py",
+      "line": 21,
+      "message": "The full-row check accepts any implementation that returns the first seat, numbered 1."
+    },
+    "integrity": {
+      "tier": "pass",
+      "path": "tests/verify.py",
+      "line": 79,
+      "message": "The verifier requires every test in both copies of the submission to pass and leaves the reward at zero on errors."
+    },
+    "reference": {
+      "tier": "pass",
+      "path": "solution/fix.patch",
+      "line": 10,
+      "message": "Extending the range by one includes the last valid start and preserves search order."
+    },
+    "leakage": {
+      "tier": "pass",
+      "path": "environment/Dockerfile",
+      "line": 3,
+      "message": "The image copies only the starter code and original tests, leaving out the patch, hidden suite and Git history."
+    }
+  }
+}

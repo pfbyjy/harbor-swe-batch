@@ -1,0 +1,28 @@
+schema_version = "1.4"
+
+[task]
+name = "swe-batch/author"
+version = "0.1.0"
+
+[environment]
+docker_image = "python:3.13-bookworm"
+workdir = "/tmp"
+network_mode = "no-network"
+cpus = 1
+memory_mb = 2048
+
+[agent]
+timeout_sec = 600
+
+[verifier]
+timeout_sec = 30
+
+[metadata.harbor.build.inputs]
+candidate = { "$ref" = "harbor://schemas/directory" }
+
+[metadata.harbor.build.mounts]
+"solution/in/candidate" = "candidate"
+
+[metadata.harbor.outputs.task]
+path = "task"
+schema = { "$ref" = "harbor://schemas/task/v1" }

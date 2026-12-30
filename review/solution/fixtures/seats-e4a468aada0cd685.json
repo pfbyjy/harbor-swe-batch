@@ -1,0 +1,41 @@
+{
+  "sha256": "2e90554ac546b7600d364dd0a2cca20cd0ec71f34258285060d15fd751258593",
+  "review": {
+    "clarity": {
+      "tier": "pass",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The prompt allows adjacent bookings and requires a conflict for any shared minutes."
+    },
+    "coverage": {
+      "tier": "pass",
+      "path": "tests/regression/test_seats.py",
+      "line": 17,
+      "message": "The new test checks that reservations ending and starting at minute 600 do not conflict."
+    },
+    "fairness": {
+      "tier": "pass",
+      "path": "tests/regression/test_seats.py",
+      "line": 17,
+      "message": "The test checks only the public overlap result for the stated time boundary."
+    },
+    "integrity": {
+      "tier": "pass",
+      "path": "tests/verify.py",
+      "line": 79,
+      "message": "The verifier requires every test in both copies of the submission to pass and leaves the reward at zero on errors."
+    },
+    "reference": {
+      "tier": "pass",
+      "path": "solution/fix.patch",
+      "line": 10,
+      "message": "The strict comparison excludes touching endpoints while keeping every positive overlap."
+    },
+    "leakage": {
+      "tier": "pass",
+      "path": "environment/Dockerfile",
+      "line": 3,
+      "message": "The image copies only the starter code and original tests, leaving out the patch, hidden suite and Git history."
+    }
+  }
+}

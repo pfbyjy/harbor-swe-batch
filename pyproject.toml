@@ -1,0 +1,11 @@
+[project]
+name = "harbor-swe-batch"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    # alexgshaw's codex/harbor-pipelines, harbor-framework/harbor#5094
+    "harbor @ git+https://github.com/harbor-framework/harbor.git@a68923823df3adf21bbb8b6cff1238c8ff66113f",
+]
+
+[tool.uv]
+package = false

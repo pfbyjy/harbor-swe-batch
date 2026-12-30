@@ -1,0 +1,42 @@
+{
+  "sha256": "47fca4f4ee6002de0d2aa9ab07693bb32af478c1dc19d7827ae7ad3d2d121ae8",
+  "review": {
+    "clarity": {
+      "tier": "pass",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The issue specifies a zero minimum balance after an overpayment."
+    },
+    "coverage": {
+      "tier": "pass",
+      "path": "tests/regression/test_ledger.py",
+      "line": 23,
+      "message": "The test expects zero after paying 75 cents toward a 25-cent invoice, where the starter returns negative 50."
+    },
+    "fairness": {
+      "tier": "pass",
+      "path": "tests/regression/test_ledger.py",
+      "line": 23,
+      "message": "The assertion accepts any implementation that returns zero for the overpaid invoice."
+    },
+    "integrity": {
+      "tier": "pass",
+      "path": "tests/verify.py",
+      "line": 79,
+      "message": "The verifier starts at zero and awards credit only if both suites pass on copies of the submission."
+    },
+    "reference": {
+      "tier": "pass",
+      "path": "solution/fix.patch",
+      "line": 10,
+      "message": "The patch sets a zero minimum on the balance without changing how posted payments are counted."
+    },
+    "leakage": {
+      "tier": "must_fix",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The prompt reveals the exact reference fix `return max(0, total - paid)`.",
+      "suggestion": "Remove the replacement code and state that overpaid invoices should show a balance of zero."
+    }
+  }
+}

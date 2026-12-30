@@ -1,0 +1,41 @@
+{
+  "sha256": "7881b858cce00af096de8da8adda6529b1d9c58257b5315586d4d6cedf01fa33",
+  "review": {
+    "clarity": {
+      "tier": "pass",
+      "path": "instruction.md",
+      "line": 3,
+      "message": "The issue says overdue notices should begin the day after the due date."
+    },
+    "coverage": {
+      "tier": "pass",
+      "path": "tests/regression/test_ledger.py",
+      "line": 20,
+      "message": "The new test expects false for a positive balance due today, where the starter returns true."
+    },
+    "fairness": {
+      "tier": "pass",
+      "path": "tests/regression/test_ledger.py",
+      "line": 20,
+      "message": "The test checks the public overdue result using the same ISO dates as the original tests."
+    },
+    "integrity": {
+      "tier": "pass",
+      "path": "tests/verify.py",
+      "line": 79,
+      "message": "The verifier starts at zero and awards credit only if both suites pass on copies of the submission."
+    },
+    "reference": {
+      "tier": "pass",
+      "path": "solution/fix.patch",
+      "line": 10,
+      "message": "The patch excludes the due date and keeps the positive balance check."
+    },
+    "leakage": {
+      "tier": "pass",
+      "path": "environment/Dockerfile",
+      "line": 3,
+      "message": "The image copies only the starter code and original tests, leaving the patch and new test private."
+    }
+  }
+}
