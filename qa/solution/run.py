@@ -126,7 +126,7 @@ def finding(name, item, source):
         "suggestion": item["suggestion"],
         "annotations": [
             {
-                "path": "/candidate/" + item["path"],
+                "path": "/work/candidate/" + item["path"],
                 "selector": {"type": "text", "start_line": item["line"]},
             }
         ],

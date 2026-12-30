@@ -37,7 +37,7 @@ def run_shell(script, trial, task, artifacts, work):
     paths = {
         "/logs/artifacts": artifacts,
         "/logs/verifier": trial / "verifier",
-        "/candidate": task / "environment/candidate",
+        "/work/candidate": task / "environment/candidate",
         "/solution": task / "solution",
         "/tests": task / "tests",
         "/work": work,

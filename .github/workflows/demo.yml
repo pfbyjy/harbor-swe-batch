@@ -1,5 +1,6 @@
 name: Demo
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -22,18 +23,39 @@ jobs:
           echo "$RUNNER_TEMP/runner/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/runner/bin/uv" sync --python 3.13
       - name: Test the policy and the three batch shapes
+        if: github.event_name != 'pull_request'
         run: |
           uv run python -m unittest -v test_qa
           uv run python smoke.py --save local-results
           uv run python smoke.py --mode limited
           uv run python smoke.py --mode empty
-      - name: Plan the live graph and run the replay in Docker
+      - name: Run a parallel Docker batch and check the four exported tasks for mixed reviews
         run: |
           uv run python demo.py inputs --replay
           uv run harbor pipeline validate pipeline.yaml
           uv run harbor pipeline plan pipeline.yaml --json
+          uv run harbor pipeline validate replay.yaml
           uv run harbor pipeline run replay.yaml -e docker -n 3 --run-name ci
           uv run python results.py runs/ci --save docker-results
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("docker-results/manifest.json").read_text())
+          rows = report["decisions"]
+          fixtures = Path("review/solution/fixtures")
+          assert sorted(row["id"] for row in rows) == sorted(p.stem for p in fixtures.glob("*.json"))
+          assert (report["accepted"], report["rejected"], report["held"]) == (4, 3, 0)
+          assert {row["id"] for row in rows if row["accepted"]} == {
+              "ledger-623e989fcb5decb4", "ledger-942fba3939597cf6",
+              "seats-05f9c38ec3bcbeea", "seats-e4a468aada0cd685",
+          }
+          for row in rows:
+              fixture = fixtures / (row["id"] + ".json")
+              assert row["qa"]["checks"] == json.loads(fixture.read_text())["review"], row["id"]
+          PY
+      - name: Compare the saved Docker decisions with the local results
+        if: github.event_name != 'pull_request'
+        run: |
           uv run python - <<'PY'
           import json
           from pathlib import Path
@@ -42,3 +64,14 @@ jobs:
               return {row["id"]: row for row in doc["decisions"]}
           assert decisions("docker-results") == decisions("local-results")
           PY
+      - name: Save the demo archive and Docker results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-results
+          path: |
+            docker-results/manifest.json
+            docker-results/tasks.zip
+            runs/ci/result.json
+            runs/ci/nodes/baseline/*/verifier/checks.json
+            runs/ci/nodes/reference/*/verifier/checks.json
+          if-no-files-found: error

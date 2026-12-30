@@ -5,6 +5,9 @@ name = "swe-batch/review"
 version = "0.1.0"
 
 [environment]
+# Let Harbor upload each candidate after startup. Docker can reuse a file
+# from another build if its size and modification time match.
+docker_image = "python:3.13-bookworm"
 workdir = "/work"
 network_mode = "public"
 cpus = 1
