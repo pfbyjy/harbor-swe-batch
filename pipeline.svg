@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="450" viewBox="0 0 920 450" role="img" aria-labelledby="title desc">
+  <title id="title">How Harbor turns Git fixes into coding tasks</title>
+  <desc id="desc">Harbor scans the input repositories once. For each eligible fix, a writer drafts the task, a reviewer checks it and the QA script checks the evidence. Only tasks that pass QA run the original and fixed code in Docker. Harbor compares the results, exports the accepted tasks and records every decision.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#52657a"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #192f47 }
+      .head { font-size: 18px; font-weight: 700 }
+      .label { font-size: 13px; font-weight: 700; letter-spacing: 1px }
+      .body { font-size: 15px; fill: #41566b }
+      .mono { font-family: "Menlo", "DejaVu Sans Mono", Consolas, monospace; font-size: 14px }
+      .flow { fill: none; stroke: #52657a; stroke-width: 1.8; marker-end: url(#arrow) }
+      .icon { fill: none; stroke: #245fc0; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2 }
+      .model { fill: #185bb6 }
+      .pass { fill: #0b704d; font-weight: 700; font-size: 15px }
+      .stop { fill: #a03d24; font-weight: 700; font-size: 15px }
+    </style>
+  </defs>
+  <rect width="920" height="454" rx="14" fill="#fff"/>
+  <g transform="translate(28 18)">
+    <rect width="46" height="46" rx="11" fill="#eaf2ff"/>
+    <g class="icon" transform="translate(10 10)">
+      <circle cx="6" cy="5" r="3"/><circle cx="20" cy="5" r="3"/><circle cx="6" cy="21" r="3"/>
+      <path d="M6 8v10m14-10c0 9-14 4-14 10"/>
+    </g>
+    <text class="head" x="60" y="18">Git repositories</text>
+    <text class="body" x="60" y="39">One bundle per project</text>
+    <path class="flow" d="M240 23h42"/>
+    <rect x="302" width="46" height="46" rx="11" fill="#eaf2ff"/>
+    <path class="icon" d="M314 13h22l-8 10v8l-6 3V23Z"/>
+    <text class="head" x="362" y="18">Find fixes</text>
+    <text class="body" x="362" y="39">Scan each Git history</text>
+    <path class="flow" d="M549 23h42"/>
+    <rect x="611" width="46" height="46" rx="11" fill="#eaf2ff"/>
+    <path class="icon" d="m634 12 12 6-12 6-12-6Zm-12 12 12 6 12-6m-24 6 12 6 12-6"/>
+    <text class="head" x="671" y="18">Proposed tasks</text>
+    <text class="body" x="671" y="39">One per eligible fix</text>
+  </g>
+  <rect x="12" y="87" width="896" height="261" rx="12" fill="#f3f6fa" stroke="#d3dee9"/>
+  <path class="flow" d="M811 64v6q0 6-6 6H106q-6 0-6 6v49"/>
+  <text class="label" x="130" y="116" style="fill:#405970">FOR EACH FIX</text>
+  <path stroke="#cdd9e6" d="M248 111H889"/>
+  <g stroke-width="1.3">
+    <rect x="28"  y="134" width="145" height="152" rx="10" fill="#fff" stroke="#a5c5ef"/>
+    <rect x="197" y="134" width="146" height="152" rx="10" fill="#fff" stroke="#abbfd2"/>
+    <rect x="367" y="134" width="148" height="152" rx="10" fill="#fff" stroke="#a5c5ef"/>
+    <rect x="539" y="134" width="137" height="152" rx="10" fill="#fff8e9" stroke="#dca143"/>
+    <rect x="730" y="134" width="162" height="152" rx="10" fill="#fff" stroke="#abbfd2"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="label model" x="100" y="161">WRITER MODEL</text>
+    <text class="head" x="100" y="192">Write</text>
+    <text class="body" x="100" y="217">Use the bug report</text>
+    <text class="body" x="100" y="237">and original code.</text>
+    <text class="mono model" x="100" y="266">instruction.md</text>
+    <text class="label" x="270" y="161" style="fill:#405970">SCRIPT</text>
+    <text class="head" x="270" y="192">Assemble</text>
+    <text class="body" x="270" y="217">Add the fix and</text>
+    <text class="body" x="270" y="237">hidden tests</text>
+    <text class="body" x="270" y="257">to the task.</text>
+    <text class="label model" x="441" y="161">REVIEW MODEL</text>
+    <text class="head" x="441" y="192">Review</text>
+    <text class="body" x="441" y="217">Assess the task</text>
+    <text class="body" x="441" y="237">and cite sources</text>
+    <text class="body" x="441" y="257">for each finding.</text>
+    <text class="label" x="607.5" y="161" style="fill:#925003">QA SCRIPT</text>
+    <text class="head" x="607.5" y="192">Decide</text>
+    <text class="body" x="607.5" y="217">Check the</text>
+    <text class="body" x="607.5" y="237">evidence and</text>
+    <text class="body" x="607.5" y="257">apply QA rules.</text>
+    <text class="label" x="811" y="161" style="fill:#405970">DOCKER</text>
+    <text class="head" x="811" y="192">Run tests</text>
+    <rect x="738" y="204" width="69" height="30" rx="5" fill="#edf2f7"/>
+    <rect x="815" y="204" width="69" height="30" rx="5" fill="#edf2f7"/>
+    <text class="body" x="772.5" y="224">Original</text>
+    <text class="body" x="849.5" y="224">With fix</text>
+    <path d="M772 234v8h78v-8m-39 8v9" fill="none" stroke="#8293a6" stroke-width="1.5"/>
+    <text class="body" x="811" y="269">Compare results</text>
+    <text class="pass" x="703" y="198">Pass</text>
+  </g>
+  <path class="flow" d="M173 210h21"/>
+  <path class="flow" d="M343 210h21"/>
+  <path class="flow" d="M515 210h21"/>
+  <path class="flow" d="M676 210h51"/>
+  <g fill="none" stroke="#aa503b" stroke-width="1.7" stroke-dasharray="5 4">
+    <path d="M607 286v16m0 26v35"/>
+    <path d="M771 286v16m0 26v10q0 5-5 5H664q-5 0-5 5v15"/>
+  </g>
+  <path d="m602 360 5 8 5-8zM654 360l5 8 5-8z" fill="#aa503b"/>
+  <path d="M850 286v16m0 26v35" fill="none" stroke="#0b7955" stroke-width="1.8"/>
+  <path d="m845 360 5 8 5-8z" fill="#0b7955"/>
+  <g text-anchor="middle">
+    <text class="stop" x="607" y="320">Reject or hold</text>
+    <text class="stop" x="771" y="320">Reject</text>
+    <text class="pass" x="850" y="320">Accept</text>
+  </g>
+  <rect x="12" y="368" width="896" height="70" rx="11" fill="#eff9f5" stroke="#92ccbb"/>
+  <path d="M270 380v46m418-46v46" stroke="#bbdcd0"/>
+  <text class="label" x="32" y="398" style="fill:#126744">RELEASE</text>
+  <text class="head" x="32" y="420">Combine all results</text>
+  <text class="mono" x="299" y="397">outputs.json</text>
+  <text class="body" x="299" y="419">Every decision and its reason</text>
+  <text class="mono" x="710" y="397">tasks.zip</text>
+  <text class="body" x="710" y="419">Accepted tasks only</text>
+</svg>
