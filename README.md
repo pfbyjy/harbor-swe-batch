@@ -1,37 +1,37 @@
 # SWE-bench task generation and QA with Harbor Pipelines
 
 This example uses the [Harbor Pipelines extension](https://github.com/harbor-framework/harbor/pull/5094)
-to turn Git fixes into coding tasks. In [pipeline.yaml](pipeline.yaml),
-`foreach` repeats the same steps for each eligible fix across all input
+to turn Git fixes into coding tasks. [pipeline.yaml](pipeline.yaml) defines
+the workflow once. Harbor repeats it for each eligible fix across all input
 repositories. Only tasks that pass quality assurance (QA) enter the dataset.
 
 ```sh
 uv run harbor pipeline run pipeline.yaml -e docker
 ```
 
-The command uses the two [sample repositories](examples). You need Git,
+The command uses two [sample repositories](examples). You need Git,
 [uv](https://docs.astral.sh/uv/), Docker with Compose and `ANTHROPIC_API_KEY`
 for paid model calls.
 
 ![Harbor reviews each proposed task. The QA script sends only approved tasks to Docker. Harbor records every decision and exports the tasks that pass.](pipeline.svg)
 
-Haiku [writes `instruction.md`](write/instruction.md) and Sonnet reviews them.
-To swap either model, edit `config.agent` under `write` or `review` in [pipeline.yaml](pipeline.yaml).
+Haiku [writes `instruction.md`](write/instruction.md) and Sonnet reviews it.
+Choose each model under `config.agent` in the `write` and `review` steps.
 
 ## How QA works
 
-1. **[Review](review/instruction.md)** looks for unclear instructions, weak
-   tests, hidden requirements, grading errors, an incorrect fix or a leaked
-   answer.
+1. **[Review](review/instruction.md)** checks the instructions, tests, grader
+   and fix. It can catch hidden requirements, such as a test that demands
+   an error message the task never mentioned.
 2. **[The QA script](qa/solution/run.py)** checks the review and its source
-   lines. It holds incomplete reviews and rejects tasks with serious problems. For
-   example, one test required an exact error message the task never mentioned.
-3. **[Docker checks](check/solution/run.py)** run only for approved tasks.
-   A new test must fail before the fix and pass after it. Existing tests
-   must pass both times.
+   lines. It holds incomplete reviews and rejects tasks with serious defects
+   or exposed answers.
+3. **[Docker checks](check/solution/run.py)** require a new test to fail before
+   the fix and pass after it. Existing tests must pass both times.
 
-In [pipeline.yaml](pipeline.yaml), `when` runs the tests only if QA approves the task.
-`zip` pairs the before and after results by task ID.
+In [pipeline.yaml](pipeline.yaml), `foreach` repeats a step for each fix,
+`when` sends only approved tasks to testing, and `zip` pairs the two test
+results by task ID.
 
 ## Use your own repositories
 
@@ -45,9 +45,8 @@ uv run harbor pipeline run pipeline.yaml -e docker \
   -n 4
 ```
 
-With three repositories, Harbor can select up to 150 fixes and run four
-trials at once. The default is 25 fixes per repository. The number of
-accepted tasks depends on the input and QA results.
+With three repositories, this selects up to 150 fixes and runs up to four
+trials at once. The default limit is 25 fixes per repository.
 
 <details>
 <summary>How to prepare a Git bundle</summary>
@@ -62,14 +61,14 @@ The [scanner](mine/solution/run.py) looks for single-parent commits such as
 Each fix must change only Python files, including source code and tests
 under `tests/`.
 
-You can also supply `billing.json` next to `billing.bundle`. Map full commit
-IDs to bug reports to select those commits.
+To select specific commits, put `billing.json` next to `billing.bundle`.
+Map each full commit ID to its bug report.
 
-This example uses Python’s `unittest` and needs an existing test suite.
-For projects with other test tools or dependencies, adapt the
-[task builder](assemble/solution/run.py) and [test runner](assemble/solution/verify.py).
+Use a Python project with a `unittest` suite and no extra dependencies.
+For other projects, adapt the [task builder](assemble/solution/run.py)
+and [test runner](assemble/solution/verify.py).
 
 </details>
 
-Open `outputs.json` in the run folder for each decision. Look under
+In the run folder, open `outputs.json` for each decision. Look under
 `nodes/release/` for `tasks.zip` with the accepted tasks, fixes and hidden tests.
