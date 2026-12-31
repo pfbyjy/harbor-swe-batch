@@ -1,24 +1,79 @@
-# One Harbor pipeline, two models
+# SWE-bench task generation and QA with Harbor Pipelines
 
-Turn Git fixes into SWE-bench-style coding tasks. Choose one model to write the tasks and another to review them.
+This example uses the [Harbor Pipelines extension](https://github.com/harbor-framework/harbor/pull/5094)
+to build a dataset of coding tasks from Git history. Define the steps once in
+[pipeline.yaml](pipeline.yaml). Harbor repeats them for each eligible fix across
+all input repositories and exports the tasks that pass quality assurance (QA).
 
 ```sh
 uv run harbor pipeline run pipeline.yaml -e docker
 ```
 
-You need Git, [uv](https://docs.astral.sh/uv/), Docker with Compose and
-`ANTHROPIC_API_KEY`. The run makes paid API calls.
+Run from this repo with Git, [uv](https://docs.astral.sh/uv/), Docker with
+Compose and `ANTHROPIC_API_KEY`. The models use paid API calls.
 
-[Harbor](https://github.com/harbor-framework/harbor/pull/5094) finds seven fixes in two sample projects.
+```mermaid
+flowchart TD
+    repos[Git repositories] --> mine[Find fixes]
+    subgraph each["For each fix"]
+      write[Write instructions] --> build[Assemble task] --> review[Review task] --> qa{Pass QA?}
+      qa -->|Yes| orig[Test original code]
+      qa -->|Yes| fixed[Test with fix]
+      orig --> check{Tests confirm fix?}
+      fixed --> check
+    end
+    mine --> write
+    qa -->|Reject or hold| report[Record every decision]
+    check -->|No| report
+    check -->|Yes| save[Save accepted tasks]
+    save --> report
+```
 
-1. **Haiku** [writes `instruction.md`](write/instruction.md) from the bug report and original code.
-2. **Sonnet** [checks the draft](review/instruction.md) against the hidden tests and the fix.
-3. **Harbor** runs the tests in Docker. A new test must fail before the fix and pass after it. Existing tests must pass both times.
+## How QA works
 
-To swap either model, edit `config.agent` under `write` or `review` in [pipeline.yaml](pipeline.yaml).
+1. **[Review](review/instruction.md)** checks the instructions against the code,
+   hidden tests and fix. For example, QA rejected a seat booking task because
+   a test required an error message the instructions never mentioned.
+2. **[The QA script](qa/solution/run.py)** checks all six findings and their
+   source lines. It holds incomplete reviews and rejects tasks with serious
+   problems or exposed answers.
+3. **[Docker checks](check/solution/run.py)** require a new test to fail before
+   the fix and pass after it. Existing tests must pass both times.
 
-**Our run saved five tasks.** Sonnet rejected one test that passed on broken
-code and another that required an error message the task never mentioned.
+Haiku writes `instruction.md` and Sonnet reviews it. Change `config.agent`
+under `write` or `review` to choose either model independently.
 
-In the run folder, open `outputs.json` for each decision. Look under
-`nodes/release/` for `tasks.zip` with the tasks, fixes and hidden tests.
+## Use your own repositories
+
+The sample folder contains two Git histories. Replace it with a folder of
+Git bundles, one per repository. Use trusted code you can share with the models.
+
+```sh
+uv run harbor pipeline run pipeline.yaml -e docker \
+  --input repositories=./bundles \
+  --input max_per_repo=50 \
+  -n 4
+```
+
+This run selects up to 50 fixes per repository and runs up to four trials at
+once. The default is 25 fixes per repository. QA determines how many tasks
+make it into the dataset.
+
+<details>
+<summary>Prepare a Git bundle</summary>
+
+```sh
+mkdir -p bundles
+git -C ../billing bundle create "$PWD/bundles/billing.bundle" HEAD
+```
+
+The [scanner](mine/solution/run.py) reads the bug report from the body of a
+`fix:` commit. The commit must change Python code and tests under `tests/`.
+The example uses `unittest` and needs no extra Python packages. Adapt the
+[task builder](assemble/solution/run.py) and [test runner](assemble/solution/verify.py)
+for other projects.
+
+</details>
+
+Open `outputs.json` in the run folder for each decision. Find `tasks.zip`
+under `nodes/release/` for accepted tasks, fixes and hidden tests.
