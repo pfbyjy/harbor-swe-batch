@@ -14,7 +14,9 @@ nodes:
     inputs:
       repositories: ${{ inputs.repositories }}
       limit: ${{ inputs.max_per_repo }}
-    config: {agent: {name: oracle}}
+    config:
+      agent:
+        name: oracle
 
   write:
     foreach: ${{ nodes.mine.outputs.briefs }}
@@ -34,7 +36,9 @@ nodes:
     inputs:
       candidate: ${{ each.value }}
       instruction: ${{ nodes.write.outputs.instruction[each.key] }}
-    config: {agent: {name: oracle}}
+    config:
+      agent:
+        name: oracle
 
   review:
     foreach: ${{ nodes.assemble.outputs.task }}
@@ -53,19 +57,25 @@ nodes:
       writer: ${{ nodes.write.trial[each.key].result.agent_info }}
       review: ${{ each.value }}
       task: ${{ nodes.assemble.outputs.task[each.key] }}
-    config: {agent: {name: oracle}}
+    config:
+      agent:
+        name: oracle
 
   baseline:
     foreach: ${{ nodes.assemble.outputs.task }}
     when: ${{ nodes.qa.outputs.allow[each.key] }}
     uses: ${{ each.value }}
-    config: {agent: {name: nop}}
+    config:
+      agent:
+        name: nop
 
   reference:
     foreach: ${{ nodes.assemble.outputs.task }}
     when: ${{ nodes.qa.outputs.allow[each.key] }}
     uses: ${{ each.value }}
-    config: {agent: {name: oracle}}
+    config:
+      agent:
+        name: oracle
 
   check:
     foreach:
@@ -77,7 +87,9 @@ nodes:
       task: ${{ nodes.assemble.outputs.task[each.key] }}
       base: ${{ each.value.base }}
       fixed: ${{ each.value.fixed }}
-    config: {agent: {name: oracle}}
+    config:
+      agent:
+        name: oracle
 
   release:
     uses: ./release
@@ -86,7 +98,9 @@ nodes:
       qa: ${{ nodes.qa.outputs.report }}
       reports: ${{ nodes.check.outputs.decision }}
       scan: ${{ nodes.mine.outputs.scan }}
-    config: {agent: {name: oracle}}
+    config:
+      agent:
+        name: oracle
 
 outputs:
   datasets: ${{ nodes.release.outputs.datasets }}
